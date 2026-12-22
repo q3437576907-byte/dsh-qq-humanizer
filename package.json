@@ -1,0 +1,51 @@
+{
+  "name": "dsh-qq-humanizer",
+  "version": "1.0.0",
+  "description": "Make dsh-onebot-qq replies read like QQ chat: strip list prefixes, flatten lines and leaked thinking, share memory across sessions, and guard image/media handling. Non-invasive runtime hook for DeepSeek Harness.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "inject.mjs",
+    "README.md",
+    "安装说明.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/humanizer.test.mjs test/patch.test.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "onebot",
+    "qq",
+    "qqbot",
+    "chatbot"
+  ],
+  "author": "q3437576907-byte",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/q3437576907-byte/dsh-qq-humanizer.git"
+  },
+  "homepage": "https://github.com/q3437576907-byte/dsh-qq-humanizer#readme",
+  "bugs": {
+    "url": "https://github.com/q3437576907-byte/dsh-qq-humanizer/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "dsh-onebot-qq": "*"
+  },
+  "peerDependenciesMeta": {
+    "dsh-onebot-qq": {
+      "optional": true
+    }
+  }
+}
