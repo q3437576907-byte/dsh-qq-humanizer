@@ -1,8 +1,12 @@
-﻿# dsh-qq-humanizer
+# dsh-qq-humanizer
 
 A small runtime patch layer for [`dsh-onebot-qq`](https://www.npmjs.com/package/dsh-onebot-qq), the OneBot/QQ bridge for [DeepSeek Harness](https://github.com/deepseek-ai). It fixes seven practical problems that show up when an LLM speaks in QQ groups: `1. 2. 3.` list prefixes, line breaks, leaked thinking blocks, per-session amnesia, repeated "I can't see images", and sticker messages dragging the persona off course.
 
 The patch is non-invasive: it does **not** rewrite or replace upstream files. It copies a hook next to the plugin and wraps two message choke points at runtime.
+
+It is written for self-hosted DeepSeek Harness users who run the QQ bridge and want model replies to read like chat messages instead of formatted documents.
+
+**Status:** early public release (v1.0.0), MIT licensed, 25 tests. The project is small and new; feedback and compatible-setup reports are welcome.
 
 详细中文说明：[安装说明.md](安装说明.md)
 
@@ -28,6 +32,14 @@ Also on purpose **not** done: no deleting normal sentences like "首先…" or "
 4. `node inject.mjs --uninstall` removes the inserted block and copied files.
 
 Why a hook instead of a standalone Cordis plugin: DSH resolves a plugin's own imports through Node, so an external entry importing `bridge.js` fails to resolve `@deepseek-ai/dsh-llm` and silently does nothing. Running inside `dsh-onebot-qq`'s own module graph avoids that.
+
+## Safety and reversibility
+
+- `inject.mjs` backs up upstream `index.js` before modifying it and inserts only a marked hook block; no other upstream files are rewritten.
+- `node inject.mjs --uninstall` removes the inserted block and copied files.
+- Wrappers fail open: an exception in a wrapper falls back to the original method, so a patch bug cannot drop a message.
+- No network calls, no image download, no external vision API; the diagnostic log stays local at `~/.dsh/qq-humanizer-diag.log`.
+- The patch runs inside `dsh-onebot-qq`'s own module graph and shares DSH's local permissions; review the diff before injecting.
 
 ## Requirements
 
@@ -99,6 +111,10 @@ Diagnostics (optional): `test/smoke.mjs` checks whether `dsh-onebot-qq` is found
 - `disableCard = true` trades the pretty text-image card for plain text.
 - Pure-media gating allows the first image per chat per day through to the model; it does not block the first one.
 - `install.mjs` / `install.ps1` from earlier experiments are removed: that standalone-plugin route does not work because of the import resolution described above.
+
+## Contributing
+
+Issues and pull requests are welcome. Please keep changes small, preserve the fail-open wrapper behaviour, and run `npm test` (the same `node --test` command as above) before opening a PR. When reporting compatibility, include the `dsh-onebot-qq` version you tested with.
 
 ## License
 
